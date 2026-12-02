@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Petrol & Mileage Log</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #0f172a;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: #ecfdf5;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --radius: 18px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .bike-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bike-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .bike-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bike-name {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.2px;
+    }
+
+    .bike-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .pump-selector-btn {
+      width: 100%;
+      background: var(--blue-soft);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .pump-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pump-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .pump-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .pump-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pump-change {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #dbeafe;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+
+    .chip:active, .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="number"], input[type="date"], input[type="text"], select {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .has-prefix { padding-left: 34px !important; }
+    .has-suffix { padding-right: 48px !important; }
+
+    .hint-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .liters-preview {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+      margin-top: 4px;
+    }
+
+    .save-btn:active {
+      transform: scale(0.99);
+      background: var(--accent-dark);
+    }
+
+    .result-card {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(4, 120, 87, 0.22);
+    }
+
+    .result-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .result-headline {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 18px 4px 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border-radius: 15px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-main {
+      flex: 1;
+    }
+
+    .log-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .log-amount {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .log-pump-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .log-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .log-run {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .del-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .pump-breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .pump-breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 16px 14px;
+      z-index: 25;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--bg);
+    }
+
+    .nav-icon {
+      font-size: 19px;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 4px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lang-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .lang-opt {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .lang-opt.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pump-option-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+    }
+
+    .pump-option-card.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .pump-rate-input {
+      width: 96px !important;
+      padding: 8px 10px !important;
+      font-size: 15px !important;
+      text-align: right;
+    }
+
+    .menu-action-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hidden { display: none !important; }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="bike-info">
+      <div class="bike-badge">🏍️</div>
+      <div class="bike-title-wrap">
+        <div class="bike-name" id="headerBikeName">Bajaj Platina 110cc</div>
+        <div class="bike-sub" id="headerSub">Fuel & Mileage Log</div>
+      </div>
+    </div>
+    <button class="menu-btn" onclick="openSheet('menuSheet')" aria-label="Menu">⋮</button>
+  </header>
+
+  <main class="container" id="pageEntry">
+    <div class="card">
+      <button class="pump-selector-btn" onclick="openSheet('pumpSheet')">
+        <div class="pump-left">
+          <span class="pump-dot" id="activePumpDot"></span>
+          <div>
+            <div class="pump-label" id="lblPump">પેટ્રોલ પંપ અને ભાવ</div>
+            <div class="pump-value" id="activePumpText">IndianOil • ₹94.71/L</div>
+          </div>
+        </div>
+        <span class="pump-change" id="btnChangePump">બદલો ▾</span>
+      </button>
+
+      <div class="input-group">
+        <div class="field-label">
+          <span id="lblAmount">કેટલા રૂપિયાનું પેટ્રોલ પુરાવ્યું?</span>
+          <span class="liters-preview" id="litersPreview">≈ 0.00 L</span>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" onclick="setAmount(100)">₹100</button>
+          <button type="button" class="chip" onclick="setAmount(200)">₹200</button>
+          <button type="button" class="chip" onclick="setAmount(300)">₹300</button>
+          <button type="button" class="chip" onclick="setAmount(500)">₹500</button>
+        </div>
+        <div class="input-box">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="inpAmount" class="has-prefix" placeholder="200" inputmode="decimal" oninput="updateLitersPreview()" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="field-label">
+          <span id="lblOdo">અત્યારે બાઈકના મીટરમાં KM</span>
+        </div>
+        <div class="input-box">
+          <input type="number" id="inpOdo" class="has-suffix" placeholder="3150" inputmode="decimal" />
+          <span class="input-suffix">km</span>
+        </div>
+        <div class="hint-row">
+          <span id="lastOdoHint">છેલ્લું રીડિંગ: —</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="field-label">
+          <span id="lblDate">તારીખ</span>
+        </div>
+        <input type="date" id="inpDate" />
+      </div>
+
+      <button class="save-btn" id="btnSave" onclick="addEntry()">સેવ કરો ✓</button>
+    </div>
+
+    <div class="result-card hidden" id="resultCard">
+      <div class="result-tag" id="resTag">છેલ્લા પેટ્રોલનો હિસાબ</div>
+      <div class="result-headline" id="resHeadline">₹200 ના પેટ્રોલમાં બાઈક 135 km ચાલી</div>
+      <div class="result-grid">
+        <div class="stat-item">
+          <div class="stat-val" id="resAvg">63.8 km/L</div>
+          <div class="stat-lbl" id="resLblAvg">માઈલેજ</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="resPer100">67 km</div>
+          <div class="stat-lbl" id="resLbl100">₹100 માં ચાલે</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="resCostKm">₹1.48</div>
+          <div class="stat-lbl" id="resLblCost">1 km નો ખર્ચ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" id="lblHistory">પેટ્રોલ હિસ્ટ્રી</div>
+    <div id="historyList"></div>
+  </main>
+
+  <main class="container hidden" id="pageReport">
+    <div class="card">
+      <div class="field-label">
+        <span id="lblSelectMonth">મહિનો પસંદ કરો</span>
+      </div>
+      <select id="monthFilter" onchange="renderReport()"></select>
+
+      <div class="report-grid">
+        <div class="kpi-box">
+          <div class="kpi-label" id="kpiLblKm">કુલ ચાલેલા KM</div>
+          <div class="kpi-value" id="kpiKm">0 km</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" id="kpiLblSpent">કુલ પેટ્રોલ ખર્ચ</div>
+          <div class="kpi-value" id="kpiSpent">₹0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" id="kpiLblLiters">કુલ લીટર પેટ્રોલ</div>
+          <div class="kpi-value" id="kpiLiters">0.0 L</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" id="kpiLblAvg">સરેરાશ માઈલેજ</div>
+          <div class="kpi-value" id="kpiAvg">0 km/L</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-label" id="lblPumpSummary">પંપ મુજબનો ખર્ચ</div>
+      <div id="pumpBreakdownList"></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navEntry" onclick="switchTab('entry')">
+      <span class="nav-icon">⛽</span>
+      <span id="tabLblEntry">પેટ્રોલ એન્ટ્રી</span>
+    </button>
+    <button class="nav-item" id="navReport" onclick="switchTab('report')">
+      <span class="nav-icon">📊</span>
+      <span id="tabLblReport">મહિનાનો હિસાબ</span>
+    </button>
+  </nav>
+
+  <div class="backdrop" id="pumpSheet" onclick="closeSheetOnBg(event, 'pumpSheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span id="sheetPumpTitle">પંપ પસંદ કરો અને ભાવ સેટ કરો</span>
+        <button onclick="closeSheet('pumpSheet')" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <div id="pumpOptionsContainer"></div>
+      <button class="save-btn" onclick="savePumpRates()" id="btnDonePumps" style="margin-top:8px;">સેવ અને બંધ કરો</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="menuSheet" onclick="closeSheetOnBg(event, 'menuSheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span id="sheetMenuTitle">સેટિંગ્સ</span>
+        <button onclick="closeSheet('menuSheet')" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+
+      <div class="field-label" id="lblLang">ભાષા પસંદ કરો (Language)</div>
+      <div class="lang-row">
+        <button class="lang-opt" id="lang-gu" onclick="setLang('gu')">ગુજરાતી</button>
+        <button class="lang-opt" id="lang-hi" onclick="setLang('hi')">हिन्दी</button>
+        <button class="lang-opt" id="lang-en" onclick="setLang('en')">English</button>
+      </div>
+
+      <div class="input-group">
+        <div class="field-label" id="lblBikeName">બાઈકનું નામ</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="inpBikeName" placeholder="Bajaj Platina 110cc" />
+          <button class="save-btn" style="width:auto;padding:0 18px;margin-top:0;" onclick="saveBikeName()" id="btnSaveBike">OK</button>
+        </div>
+      </div>
+
+      <button class="menu-action-btn" onclick="loadDemoData()">
+        <span id="btnDemoText">📊 ૪ મહિનાનો ડેમો ડેટા ઉમેરો</span>
+        <span>→</span>
+      </button>
+
+      <button class="menu-action-btn" style="color:var(--danger);" onclick="clearAllData()">
+        <span id="btnClearText">🗑️ બધો ડેટા ભૂંસો</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'parth_petrol_tracker_v4';
+
+    const DEFAULT_PUMPS = [
+      { id: 'iocl', name: 'IndianOil', rate: 94.71, color: '#f97316' },
+      { id: 'jiobp', name: 'Jio-bp', rate: 106.00, color: '#16a34a' },
+      { id: 'hpcl', name: 'HP / Bharat Petroleum', rate: 94.65, color: '#2563eb' },
+      { id: 'shell', name: 'Shell', rate: 103.50, color: '#eab308' },
+      { id: 'xp95', name: 'Premium (XP95 / Power)', rate: 102.10, color: '#9333ea' }
+    ];
+
+    let state = {
+      lang: 'gu',
+      bikeName: 'Bajaj Platina 110cc',
+      selectedPumpId: 'iocl',
+      pumps: JSON.parse(JSON.stringify(DEFAULT_PUMPS)),
+      entries: []
+    };
+
+    const I18N = {
+      gu: {
+        sub: 'પેટ્રોલ અને માઈલેજ હિસાબ',
+        pumpLbl: 'પેટ્રોલ પંપ અને ભાવ',
+        change: 'બદલો ▾',
+        amountLbl: 'કેટલા રૂપિયાનું પેટ્રોલ પુરાવ્યું?',
+        odoLbl: 'અત્યારે બાઈકના મીટરમાં KM',
+        lastReading: 'છેલ્લું રીડિંગ:',
+        dateLbl: 'તારીખ',
+        save: 'સેવ કરો ✓',
+        resTag: 'છેલ્લા પેટ્રોલનો હિસાબ',
+        resAvg: 'માઈલેજ',
+        res100: '₹100 માં ચાલે',
+        resCost: '1 km નો ખર્ચ',
+        history: 'પેટ્રોલ હિસ્ટ્રી',
+        empty: 'હજુ સુધી કોઈ એન્ટ્રી નથી. ઉપરથી પહેલી એન્ટ્રી ઉમેરો.',
+        tabEntry: 'પેટ્રોલ એન્ટ્રી',
+        tabReport: 'મહિનાનો હિસાબ',
+        selectMonth: 'મહિનો પસંદ કરો',
+        allMonths: 'બધા મહિનાનો કુલ હિસાબ',
+        kpiKm: 'કુલ ચાલેલા KM',
+        kpiSpent: 'કુલ પેટ્રોલ ખર્ચ',
+        kpiLiters: 'કુલ લીટર પેટ્રોલ',
+        kpiAvg: 'સરેરાશ માઈલેજ',
+        pumpSummary: 'પંપ મુજબનો ખર્ચ',
+        sheetPump: 'પંપ પસંદ કરો અને ભાવ સેટ કરો',
+        done: 'સેવ અને બંધ કરો',
+        settings: 'સેટિંગ્સ',
+        langLbl: 'ભાષા પસંદ કરો',
+        bikeLbl: 'બાઈકનું નામ',
+        demo: '📊 ૪ મહિનાનો ડેમો ડેટા ઉમેરો',
+        clear: '🗑️ બધો ડેટા ભૂંસો',
+        firstNote: 'શરૂઆતનું રીડિંગ (આગલી એન્ટ્રી વખતે હિસાબ દેખાશે)',
+        headline: (amt, km) => `₹${amt} ના પેટ્રોલમાં બાઈક ${km} km ચાલી`,
+        runBadge: (amt, km, avg) => `₹${amt} ના પેટ્રોલમાં ${km} km ચાલી (${avg} km/L)`,
+        errInput: 'કૃપા કરીને રૂપિયા અને બાઈકના KM બરાબર નાખો.',
+        errOdo: 'નવું KM રીડિંગ અગાઉના રીડિંગ કરતાં વધારે હોવું જોઈએ.',
+        confirmClear: 'શું તમે ખરેખર બધો ડેટા ભૂંસી નાખવા માંગો છો?'
+      },
+      hi: {
+        sub: 'पेट्रोल और माइलेज हिसाब',
+        pumpLbl: 'पेट्रोल पंप और रेट',
+        change: 'बदलें ▾',
+        amountLbl: 'कितने रुपये का पेट्रोल डलवाया?',
+        odoLbl: 'अभी बाइक के मीटर में KM',
+        lastReading: 'पिछली रीडिंग:',
+        dateLbl: 'तारीख',
+        save: 'सेव करें ✓',
+        resTag: 'पिछले पेट्रोल का हिसाब',
+        resAvg: 'माइलेज',
+        res100: '₹100 में चले',
+        resCost: '1 km का खर्च',
+        history: 'पेट्रोल हिस्ट्री',
+        empty: 'अभी तक कोई एंट्री नहीं है। ऊपर से पहली एंट्री जोड़ें।',
+        tabEntry: 'पेट्रोल एंट्री',
+        tabReport: 'महीने का हिसाब',
+        selectMonth: 'महीना चुनें',
+        allMonths: 'सभी महीनों का कुल हिसाब',
+        kpiKm: 'कुल चले KM',
+        kpiSpent: 'कुल पेट्रोल खर्च',
+        kpiLiters: 'कुल लीटर पेट्रोल',
+        kpiAvg: 'औसत माइलेज',
+        pumpSummary: 'पंप के अनुसार खर्च',
+        sheetPump: 'पंप चुनें और रेट सेट करें',
+        done: 'सेव और बंद करें',
+        settings: 'सेटिंग्स',
+        langLbl: 'भाषा चुनें',
+        bikeLbl: 'बाइक का नाम',
+        demo: '📊 4 महीने का डेमो डेटा जोड़ें',
+        clear: '🗑️ सारा डेटा मिटाएं',
+        firstNote: 'शुरुआती रीडिंग (अगली एंट्री पर हिसाब दिखेगा)',
+        headline: (amt, km) => `₹${amt} के पेट्रोल में बाइक ${km} km चली`,
+        runBadge: (amt, km, avg) => `₹${amt} के पेट्रोल में ${km} km चली (${avg} km/L)`,
+        errInput: 'कृपया रुपये और बाइक के KM सही दर्ज करें।',
+        errOdo: 'नई KM रीडिंग पिछली रीडिंग से ज्यादा होनी चाहिए।',
+        confirmClear: 'क्या आप वाकई सारा डेटा मिटाना चाहते हैं?'
+      },
+      en: {
+        sub: 'Fuel & Mileage Tracker',
+        pumpLbl: 'Fuel Pump & Rate',
+        change: 'Change ▾',
+        amountLbl: 'Petrol Amount Paid (₹)',
+        odoLbl: 'Current Bike Odometer (KM)',
+        lastReading: 'Last reading:',
+        dateLbl: 'Date',
+        save: 'Save Entry ✓',
+        resTag: 'Last Fuel Run Result',
+        resAvg: 'Mileage',
+        res100: 'Per ₹100',
+        resCost: 'Cost / km',
+        history: 'Refuel History',
+        empty: 'No entries yet. Add your first refuel above.',
+        tabEntry: 'Add Entry',
+        tabReport: 'Monthly Report',
+        selectMonth: 'Select Month',
+        allMonths: 'All Months Combined',
+        kpiKm: 'Total Distance',
+        kpiSpent: 'Total Spent',
+        kpiLiters: 'Total Fuel',
+        kpiAvg: 'Avg Mileage',
+        pumpSummary: 'Spend by Pump',
+        sheetPump: 'Select Pump & Edit Rates',
+        done: 'Save & Close',
+        settings: 'Settings',
+        langLbl: 'Choose Language',
+        bikeLbl: 'Bike Name',
+        demo: '📊 Load 4-Month Demo Data',
+        clear: '🗑️ Clear All Data',
+        firstNote: 'Starting reading (mileage shows on next refuel)',
+        headline: (amt, km) => `Bike ran ${km} km on ₹${amt} petrol`,
+        runBadge: (amt, km, avg) => `Ran ${km} km on ₹${amt} (${avg} km/L)`,
+        errInput: 'Please enter valid amount and odometer KM.',
+        errOdo: 'New odometer reading must be higher than previous.',
+        confirmClear: 'Are you sure you want to delete all entries?'
+      }
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        } catch (e) {}
+      }
+      document.getElementById('inpDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActivePump() {
+      return state.pumps.find(p => p.id === state.selectedPumpId) || state.pumps[0];
+    }
+
+    function setAmount(val) {
+      document.getElementById('inpAmount').value = val;
+      updateLitersPreview();
+      document.getElementById('inpOdo').focus();
+    }
+
+    function updateLitersPreview() {
+      const amt = parseFloat(document.getElementById('inpAmount').value) || 0;
+      const pump = getActivePump();
+      const liters = pump.rate > 0 ? (amt / pump.rate) : 0;
+      document.getElementById('litersPreview').textContent = `≈ ${liters.toFixed(2)} L`;
+    }
+
+    function addEntry() {
+      const t = I18N[state.lang];
+      const amount = parseFloat(document.getElementById('inpAmount').value);
+      const odo = parseFloat(document.getElementById('inpOdo').value);
+      const date = document.getElementById('inpDate').value;
+
+      if (!amount || amount <= 0 || !odo || odo <= 0 || !date) {
+        alert(t.errInput);
+        return;
+      }
+
+      const sorted = [...state.entries].sort((a, b) => a.odo - b.odo);
+      if (sorted.length > 0 && odo <= sorted[sorted.length - 1].odo) {
+        alert(t.errOdo);
+        return;
+      }
+
+      const pump = getActivePump();
+      const liters = +(amount / pump.rate).toFixed(3);
+
+      state.entries.push({
+        id: Date.now(),
+        date,
+        amount,
+        odo,
+        pumpId: pump.id,
+        pumpName: pump.name,
+        rate: pump.rate,
+        liters
+      });
+
+      saveState();
+      document.getElementById('inpAmount').value = '';
+      document.getElementById('inpOdo').value = '';
+      updateLitersPreview();
+      renderAll();
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      const t = I18N[state.lang];
+
+      document.getElementById('headerBikeName').textContent = state.bikeName;
+      document.getElementById('headerSub').textContent = t.sub;
+      document.getElementById('lblPump').textContent = t.pumpLbl;
+      document.getElementById('btnChangePump').textContent = t.change;
+      document.getElementById('lblAmount').textContent = t.amountLbl;
+      document.getElementById('lblOdo').textContent = t.odoLbl;
+      document.getElementById('lblDate').textContent = t.dateLbl;
+      document.getElementById('btnSave').textContent = t.save;
+      document.getElementById('resTag').textContent = t.resTag;
+      document.getElementById('resLblAvg').textContent = t.resAvg;
+      document.getElementById('resLbl100').textContent = t.res100;
+      document.getElementById('resLblCost').textContent = t.resCost;
+      document.getElementById('lblHistory').textContent = t.history;
+      document.getElementById('tabLblEntry').textContent = t.tabEntry;
+      document.getElementById('tabLblReport').textContent = t.tabReport;
+      document.getElementById('lblSelectMonth').textContent = t.selectMonth;
+      document.getElementById('kpiLblKm').textContent = t.kpiKm;
+      document.getElementById('kpiLblSpent').textContent = t.kpiSpent;
+      document.getElementById('kpiLblLiters').textContent = t.kpiLiters;
+      document.getElementById('kpiLblAvg').textContent = t.kpiAvg;
+      document.getElementById('lblPumpSummary').textContent = t.pumpSummary;
+      document.getElementById('sheetPumpTitle').textContent = t.sheetPump;
+      document.getElementById('btnDonePumps').textContent = t.done;
+      document.getElementById('sheetMenuTitle').textContent = t.settings;
+      document.getElementById('lblLang').textContent = t.langLbl;
+      document.getElementById('lblBikeName').textContent = t.bikeLbl;
+      document.getElementById('btnDemoText').textContent = t.demo;
+      document.getElementById('btnClearText').textContent = t.clear;
+      document.getElementById('inpBikeName').value = state.bikeName;
+
+      const activePump = getActivePump();
+      document.getElementById('activePumpText').textContent = `${activePump.name} • ₹${activePump.rate.toFixed(2)}/L`;
+      document.getElementById('activePumpDot').style.background = activePump.color;
+      updateLitersPreview();
+
+      ['gu', 'hi', 'en'].forEach(code => {
+        document.getElementById(`lang-${code}`).classList.toggle('active', state.lang === code);
+      });
+
+      const asc = [...state.entries].sort((a, b) => a.odo - b.odo);
+      const lastEntry = asc[asc.length - 1];
+      document.getElementById('lastOdoHint').textContent = lastEntry
+        ? `${t.lastReading} ${lastEntry.odo} km`
+        : `${t.lastReading} —`;
+
+      const resCard = document.getElementById('resultCard');
+      if (asc.length >= 2) {
+        const prev = asc[asc.length - 2];
+        const curr = asc[asc.length - 1];
+        const dist = +(curr.odo - prev.odo).toFixed(1);
+        const litersUsed = prev.liters || (prev.amount / prev.rate);
+        const mileage = litersUsed > 0 ? (dist / litersUsed).toFixed(1) : '0';
+        const kmPer100 = prev.amount > 0 ? Math.round((dist / prev.amount) * 100) : 0;
+        const costPerKm = dist > 0 ? (prev.amount / dist).toFixed(2) : '0';
+
+        document.getElementById('resHeadline').textContent = t.headline(prev.amount, dist);
+        document.getElementById('resAvg').textContent = `${mileage} km/L`;
+        document.getElementById('resPer100').textContent = `${kmPer100} km`;
+        document.getElementById('resCostKm').textContent = `₹${costPerKm}`;
+        resCard.classList.remove('hidden');
+      } else {
+        resCard.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('historyList');
+      if (asc.length === 0) {
+        listEl.innerHTML = `<div class="card empty-state">${t.empty}</div>`;
+      } else {
+        const desc = [...asc].reverse();
+        listEl.innerHTML = desc.map((item) => {
+          const origIdx = asc.findIndex(x => x.id === item.id);
+          let badgeHtml = '';
+          if (origIdx < asc.length - 1) {
+            const next = asc[origIdx + 1];
+            const dist = +(next.odo - item.odo).toFixed(1);
+            const avg = item.liters > 0 ? (dist / item.liters).toFixed(1) : '0';
+            badgeHtml = `<div class="log-run">✓ ${t.runBadge(item.amount, dist, avg)}</div>`;
+          } else {
+            badgeHtml = `<div class="log-sub" style="margin-top:4px;">⏳ ${t.firstNote}</div>`;
+          }
+
+          return `
+            <div class="log-item">
+              <div class="log-main">
+                <div class="log-top">
+                  <span class="log-amount">₹${item.amount}</span>
+                  <span class="log-pump-badge">${item.pumpName} • ₹${item.rate}/L</span>
+                </div>
+                <div class="log-sub">📅 ${item.date} &nbsp;•&nbsp; 📍 ${item.odo} km &nbsp;•&nbsp; ⛽ ${(item.liters || 0).toFixed(2)} L</div>
+                ${badgeHtml}
+              </div>
+              <button class="del-btn" onclick="deleteEntry(${item.id})" title="Delete">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      populateMonthFilter();
+      renderReport();
+    }
+
+    function populateMonthFilter() {
+      const t = I18N[state.lang];
+      const select = document.getElementById('monthFilter');
+      const currentVal = select.value || 'ALL';
+      const months = [...new Set(state.entries.map(e => e.date.slice(0, 7)))].sort().reverse();
+
+      let opts = `<option value="ALL">${t.allMonths}</option>`;
+      months.forEach(m => {
+        opts += `<option value="${m}">${m}</option>`;
+      });
+      select.innerHTML = opts;
+      if (months.includes(currentVal) || currentVal === 'ALL') {
+        select.value = currentVal;
+      }
+    }
+
+    function renderReport() {
+      const filter = document.getElementById('monthFilter').value || 'ALL';
+      const asc = [...state.entries].sort((a, b) => a.odo - b.odo);
+
+      const enriched = asc.map((item, idx) => {
+        const dist = idx < asc.length - 1 ? (asc[idx + 1].odo - item.odo) : 0;
+        return { ...item, dist };
+      });
+
+      const filtered = filter === 'ALL'
+        ? enriched
+        : enriched.filter(e => e.date.startsWith(filter));
+
+      const totalSpent = filtered.reduce((s, e) => s + e.amount, 0);
+      const totalLiters = filtered.reduce((s, e) => s + (e.liters || (e.amount / e.rate)), 0);
+      const totalDist = filtered.reduce((s, e) => s + e.dist, 0);
+
+      const completedLiters = filtered
+        .filter(e => e.dist > 0)
+        .reduce((s, e) => s + (e.liters || (e.amount / e.rate)), 0);
+
+      const avgMileage = completedLiters > 0 ? (totalDist / completedLiters).toFixed(1) : '0.0';
+
+      document.getElementById('kpiKm').textContent = `${totalDist.toFixed(1)} km`;
+      document.getElementById('kpiSpent').textContent = `₹${Math.round(totalSpent)}`;
+      document.getElementById('kpiLiters').textContent = `${totalLiters.toFixed(2)} L`;
+      document.getElementById('kpiAvg').textContent = `${avgMileage} km/L`;
+
+      const byPump = {};
+      filtered.forEach(e => {
+        if (!byPump[e.pumpName]) {
+          byPump[e.pumpName] = { spent: 0, liters: 0 };
+        }
+        byPump[e.pumpName].spent += e.amount;
+        byPump[e.pumpName].liters += (e.liters || (e.amount / e.rate));
+      });
+
+      const breakdownEl = document.getElementById('pumpBreakdownList');
+      const keys = Object.keys(byPump);
+      if (keys.length === 0) {
+        breakdownEl.innerHTML = `<div class="empty-state" style="padding:12px;">—</div>`;
+      } else {
+        breakdownEl.innerHTML = keys.map(name => `
+          <div class="pump-breakdown-row">
+            <div>
+              <strong>${name}</strong>
+              <div style="font-size:12px;color:var(--muted);">${byPump[name].liters.toFixed(2)} L</div>
+            </div>
+            <strong>₹${Math.round(byPump[name].spent)}</strong>
+          </div>
+        `).join('');
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('pageEntry').classList.toggle('hidden', tab !== 'entry');
+      document.getElementById('pageReport').classList.toggle('hidden', tab !== 'report');
+      document.getElementById('navEntry').classList.toggle('active', tab === 'entry');
+      document.getElementById('navReport').classList.toggle('active', tab === 'report');
+      if (tab === 'report') renderReport();
+    }
+
+    function openSheet(id) {
+      if (id === 'pumpSheet') renderPumpSheet();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeSheet(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeSheetOnBg(e, id) {
+      if (e.target.id === id) closeSheet(id);
+    }
+
+    function renderPumpSheet() {
+      const container = document.getElementById('pumpOptionsContainer');
+      container.innerHTML = state.pumps.map(p => `
+        <div class="pump-option-card ${p.id === state.selectedPumpId ? 'selected' : ''}" onclick="selectPump('${p.id}')">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;">
+            <span style="width:12px;height:12px;border-radius:50%;background:${p.color};flex-shrink:0;"></span>
+            <div>
+              <div style="font-weight:700;font-size:14px;">${p.name}</div>
+              <div style="font-size:11px;color:var(--muted);">₹ / Liter</div>
+            </div>
+          </div>
+          <input
+            type="number"
+            step="0.01"
+            class="pump-rate-input"
+            value="${p.rate}"
+            onclick="event.stopPropagation()"
+            onchange="updatePumpRate('${p.id}', this.value)"
+          />
+        </div>
+      `).join('');
+    }
+
+    function selectPump(id) {
+      state.selectedPumpId = id;
+      saveState();
+      renderPumpSheet();
+      renderAll();
+    }
+
+    function updatePumpRate(id, newRate) {
+      const val = parseFloat(newRate);
+      if (val && val > 0) {
+        const pump = state.pumps.find(p => p.id === id);
+        if (pump) pump.rate = val;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function savePumpRates() {
+      saveState();
+      renderAll();
+      closeSheet('pumpSheet');
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function saveBikeName() {
+      const val = document.getElementById('inpBikeName').value.trim();
+      if (val) {
+        state.bikeName = val;
+        saveState();
+        renderAll();
+        closeSheet('menuSheet');
+      }
+    }
+
+    function loadDemoData() {
+      state.entries = [
+        { id: 1, date: '2026-09-05', amount: 200, odo: 1200, pumpId: 'iocl', pumpName: 'IndianOil', rate: 94.71, liters: 2.11 },
+        { id: 2, date: '2026-09-18', amount: 300, odo: 1335, pumpId: 'jiobp', pumpName: 'Jio-bp', rate: 106.00, liters: 2.83 },
+        { id: 3, date: '2026-10-04', amount: 200, odo: 1510, pumpId: 'iocl', pumpName: 'IndianOil', rate: 94.71, liters: 2.11 },
+        { id: 4, date: '2026-10-21', amount: 500, odo: 1642, pumpId: 'xp95', pumpName: 'Premium (XP95 / Power)', rate: 102.10, liters: 4.90 },
+        { id: 5, date: '2026-11-08', amount: 300, odo: 1965, pumpId: 'jiobp', pumpName: 'Jio-bp', rate: 106.00, liters: 2.83 },
+        { id: 6, date: '2026-11-24', amount: 200, odo: 2145, pumpId: 'iocl', pumpName: 'IndianOil', rate: 94.71, liters: 2.11 },
+        { id: 7, date: '2026-12-01', amount: 200, odo: 2280, pumpId: 'iocl', pumpName: 'IndianOil', rate: 94.71, liters: 2.11 }
+      ];
+      saveState();
+      renderAll();
+      closeSheet('menuSheet');
+    }
+
+    function clearAllData() {
+      if (confirm(I18N[state.lang].confirmClear)) {
+        state.entries = [];
+        saveState();
+        renderAll();
+        closeSheet('menuSheet');
+      }
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
